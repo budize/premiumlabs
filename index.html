@@ -19,7 +19,10 @@ img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.
  if(uu!==null&&!gut(uu)){fehlt('Dieser Link stammt nicht aus PREMium LABs und wurde nicht übernommen.');return;}
  if(k)L('k',k[1]);if(uu)L('u',uu);
  var U=L('u'),alt=L('shell');if(!gut(U))U=null;
- function zeigen(html){document.open('text/html');document.write(html);document.close();}
+ // Erst schreiben, wenn diese Seite fertig geladen ist: waehrend des Ladens ignoriert der Browser document.open() und
+ // haengt die App nur an - sie lag dann unter dem Ladebild und die App wirkte haengengeblieben.
+ function zeigen(html){function los(){document.open('text/html');document.write(html);document.close();}
+  if(document.readyState==='complete')setTimeout(los,0);else window.addEventListener('load',function(){setTimeout(los,0);});}
  function fehlt(t){document.getElementById('m').innerHTML='<img src="apple-touch-icon.png" alt=""><p>'+t+'</p>';}
  if(!U){fehlt('Bitte den Link aus PREMium LABs öffnen (am Mac: Seitenleiste → iPhone → Link kopieren).');return;}
  var neu=fetch(U+'?aktion=app_seite',{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){
