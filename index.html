@@ -13,8 +13,12 @@ img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.
 (function(){
  function L(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('pl_'+k)||'null');localStorage.setItem('pl_'+k,JSON.stringify(v));}catch(e){return null;}}
  var h=String(location.hash||'').replace(/^#/,''),k=/(?:^|&)k=([A-Za-z0-9_-]{20,80})/.exec(h),u=/(?:^|&)u=([^&]+)/.exec(h);
- if(k)L('k',k[1]);if(u)L('u',decodeURIComponent(u[1]));
- var U=L('u'),alt=L('shell');
+ var OK=/^https:\/\/script\.google\.com\/(a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+ function gut(x){return typeof x==='string'&&OK.test(x);}
+ var uu=null;try{uu=u?decodeURIComponent(u[1]):null;}catch(e){uu='';}
+ if(uu!==null&&!gut(uu)){fehlt('Dieser Link stammt nicht aus PREMium LABs und wurde nicht übernommen.');return;}
+ if(k)L('k',k[1]);if(uu)L('u',uu);
+ var U=L('u'),alt=L('shell');if(!gut(U))U=null;
  function zeigen(html){document.open('text/html');document.write(html);document.close();}
  function fehlt(t){document.getElementById('m').innerHTML='<img src="apple-touch-icon.png" alt=""><p>'+t+'</p>';}
  if(!U){fehlt('Bitte den Link aus PREMium LABs öffnen (am Mac: Seitenleiste → iPhone → Link kopieren).');return;}
