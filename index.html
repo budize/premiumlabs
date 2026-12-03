@@ -1,0 +1,27 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316"><meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PREMium LABs">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><title>PREMium LABs</title>
+<style>html,body{margin:0;height:100%;background:#121316;color:#ECEDEF;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+.m{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.45)} p{color:#A3A8B2;max-width:320px;line-height:1.45}
+.p{width:28px;height:28px;border:3px solid #2A2D34;border-top-color:#4C7FE8;border-radius:50%;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(360deg)}}</style>
+</head><body><div class="m" id="m"><img src="apple-touch-icon.png" alt=""><div class="p"></div></div>
+<script>
+(function(){
+ function L(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('pl_'+k)||'null');localStorage.setItem('pl_'+k,JSON.stringify(v));}catch(e){return null;}}
+ var h=String(location.hash||'').replace(/^#/,''),k=/(?:^|&)k=([A-Za-z0-9_-]{20,80})/.exec(h),u=/(?:^|&)u=([^&]+)/.exec(h);
+ if(k)L('k',k[1]);if(u)L('u',decodeURIComponent(u[1]));
+ var U=L('u'),alt=L('shell');
+ function zeigen(html){document.open('text/html');document.write(html);document.close();}
+ function fehlt(t){document.getElementById('m').innerHTML='<img src="apple-touch-icon.png" alt=""><p>'+t+'</p>';}
+ if(!U){fehlt('Bitte den Link aus PREMium LABs öffnen (am Mac: Seitenleiste → iPhone → Link kopieren).');return;}
+ var neu=fetch(U+'?aktion=app_seite',{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){
+   if(r&&r.ok&&r.html&&(!alt||alt.hash!==r.hash)){L('shell',{hash:r.hash,html:r.html});return r.html;}return null;});
+ if(alt&&alt.html){zeigen(alt.html);return;}
+ neu.then(function(html){if(html)zeigen(html);else fehlt('Noch keine App-Daten. Bitte am Mac in PREMium LABs abgleichen.');})
+  .catch(function(){fehlt('Keine Verbindung. Bitte mit Internet erneut öffnen.');});
+})();
+</script></body></html>
