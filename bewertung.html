@@ -1,0 +1,26 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F6F2EA"><meta name="robots" content="noindex"><title>PREMium Reeds</title>
+<style>html,body{margin:0;min-height:100%;background:#F6F2EA;color:#2A2420;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.m{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;color:#7A6E64}
+.p{width:28px;height:28px;border:3px solid #E3DCD0;border-top-color:#B8863B;border-radius:50%;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(360deg)}}</style></head>
+<body><div class="m" id="m"><div class="p"></div></div>
+<!-- PREMium-Bewertungsseite -->
+<script>
+(function(){
+ var U='https://script.google.com/macros/s/AKfycbwZnWv8p_sExYmCb0eUH_LS0ClG_qs8Vrg02XFWH5KWT0M736pvKtJENT8zJOqCDIY0/exec';
+ var q=String(location.search||'').replace(/^\?/,''),h=String(location.hash||'').replace(/^#/,'');if(h)q+=(q?'&':'')+h;
+ function L(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('prb_'+k)||'null');localStorage.setItem('prb_'+k,JSON.stringify(v));}catch(e){return null;}}
+ function fehlt(t){document.getElementById('m').innerHTML='<p>'+t+'</p>';}
+ function zeigen(html,daten){daten.u=U;var j=JSON.stringify(daten).replace(/</g,'\\u003c'),s=html.replace('/*DATEN*/null',function(){return j;});
+  function los(){document.open('text/html');document.write(s);document.close();}
+  if(document.readyState==='complete')setTimeout(los,0);else window.addEventListener('load',function(){setTimeout(los,0);});}
+ var alt=L('seite');
+ var seite=fetch(U+'?aktion=kunde_seite',{redirect:'follow'}).then(function(r){return r.json();})
+  .then(function(r){if(r&&r.ok&&r.html){if(!alt||alt.hash!==r.hash)L('seite',{hash:r.hash,html:r.html});return r.html;}return alt&&alt.html;})
+  .catch(function(){return alt&&alt.html;});
+ var daten=fetch(U+'?aktion=kunde_daten&'+q,{redirect:'follow'}).then(function(r){return r.json();})
+  .then(function(r){if(!r||!r.ok||!r.daten)throw new Error((r&&r.fehler)||'');return r.daten;});
+ Promise.all([seite,daten]).then(function(x){if(!x[0])throw new Error('');zeigen(x[0],x[1]);})
+  .catch(function(){fehlt('Die Seite konnte nicht geladen werden. Bitte mit Internet noch einmal öffnen.');});
+})();
+</script></body></html>
