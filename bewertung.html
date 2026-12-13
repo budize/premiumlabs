@@ -40,13 +40,28 @@ h1{font:600 22px/1.25 -apple-system,sans-serif;letter-spacing:-.015em;margin:0 0
  function zeigen(html,daten){daten.u=U;var j=JSON.stringify(daten).replace(/</g,'\\u003c'),s=html.replace('/*DATEN*/null',function(){return j;});
   function los(){document.open('text/html');document.write(s);document.close();}
   if(document.readyState==='complete')setTimeout(los,0);else window.addEventListener('load',function(){setTimeout(los,0);});}
+ var FEHLT=en?'The page could not be loaded. Please open it again with an internet connection.':'Die Seite konnte nicht geladen werden. Bitte mit Internet noch einmal öffnen.';
+ // Sofort zeigen: Stehen Bestellung (t) und Blatt-Codes (b) im Link, zeichnet die Seite die Blattkarten gleich daraus –
+ // aus der gemerkten Seite ohne jede Wartezeit, sonst sobald die Seite da ist. Frühere Sterne trägt sie nach (PR_NACHTRAGEN).
+ function li(x){return String(x||'').split(',').map(function(s){return s.trim().slice(0,20);}).filter(String).slice(0,30);}
+ function vorab(){var p={};Object.keys(P).filter(function(k){return k!=='aktion';}).slice(0,20).forEach(function(k){p[String(k).slice(0,20)]=String(P[k]).slice(0,300);});
+  return {t:String(P.t||'').slice(0,40),b:li(P.b),i:li(P.i),v:v,p:p,kd:null,vh:null,vorlaeufig:1,q:q};}
+ var frueh=/^[A-Za-z0-9_-]{6,40}$/.test(String(P.t||''))&&li(P.b).length>0;
+ function kann(html){return !!html&&html.indexOf('PR_NACHTRAGEN')>=0;}
+ var GEZEIGT=false,DATEN=null,SEITE=null,AUS=false;
+ function frueh_zeigen(html,gemerkt){if(GEZEIGT)return;GEZEIGT=true;var d=vorab();if(gemerkt)d.seite_alt=1;zeigen(html,d);}
+ function uebergeben(d){d.u=U;var n=0;(function f(){if(window.PR_NACHTRAGEN)window.PR_NACHTRAGEN(d);else if(n++<400)setTimeout(f,50);})();}
+ function selbst(){var n=0;(function f(){if(window.PR_SELBST)window.PR_SELBST();else if(n++<400)setTimeout(f,50);})();}   // Seite holt selbst nach
  var alt=L('seite');
- var seite=fetch(U+'?aktion=kunde_seite',{redirect:'follow'}).then(function(r){return r.json();})
-  .then(function(r){if(r&&r.ok&&r.html){if(!alt||alt.hash!==r.hash)L('seite',{hash:r.hash,html:r.html});return r.html;}return alt&&alt.html;})
-  .catch(function(){return alt&&alt.html;});
+ if(frueh&&alt&&kann(alt.html))frueh_zeigen(alt.html,true);
  var daten=fetch(U+'?aktion=kunde_daten&'+q,{redirect:'follow'}).then(function(r){return r.json();})
   .then(function(r){if(!r||!r.ok||!r.daten)throw new Error((r&&r.fehler)||'');return r.daten;});
- Promise.all([seite,daten]).then(function(x){if(!x[0])throw new Error('');zeigen(x[0],x[1]);})
-  .catch(function(){fehlt(en?'The page could not be loaded. Please open it again with an internet connection.':'Die Seite konnte nicht geladen werden. Bitte mit Internet noch einmal öffnen.');});
+ daten.then(function(d){DATEN=d;if(GEZEIGT)uebergeben(d);else if(SEITE)zeigen(SEITE,d);})
+  .catch(function(){AUS=true;if(GEZEIGT)selbst();else if(!frueh||SEITE===false||(SEITE&&!kann(SEITE)))fehlt(FEHLT);});
+ if(!GEZEIGT)fetch(U+'?aktion=kunde_seite',{redirect:'follow'}).then(function(r){return r.json();})
+  .then(function(r){if(r&&r.ok&&r.html){if(!alt||alt.hash!==r.hash)L('seite',{hash:r.hash,html:r.html});return r.html;}return alt&&alt.html;})
+  .catch(function(){return alt&&alt.html;})
+  .then(function(html){SEITE=html||false;if(GEZEIGT)return;if(!html){fehlt(FEHLT);return;}
+   if(DATEN)zeigen(html,DATEN);else if(frueh&&kann(html)){frueh_zeigen(html,false);if(AUS)selbst();}else if(AUS)fehlt(FEHLT);});
 })();
 </script></body></html>
