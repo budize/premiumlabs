@@ -8,26 +8,26 @@
 .m{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
 img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.45)} p{color:#A3A8B2;max-width:320px;line-height:1.45}
 .p{width:28px;height:28px;border:3px solid #2A2D34;border-top-color:#4C7FE8;border-radius:50%;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(360deg)}}</style>
-</head><body><div class="m" id="m"><img src="apple-touch-icon.png" alt=""><div class="p"></div></div>
+</head><body><!-- PREMium-Startseite 3 --><div class="m" id="m"><img src="apple-touch-icon.png" alt=""><div class="p"></div></div>
 <script>
 (function(){
+ var U='https://script.google.com/macros/s/AKfycbwZnWv8p_sExYmCb0eUH_LS0ClG_qs8Vrg02XFWH5KWT0M736pvKtJENT8zJOqCDIY0/exec';                                     // nur dieses Google-Skript, nie eines aus dem Link
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}      // damit die App auch ohne Netz öffnet
  function L(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('pl_'+k)||'null');localStorage.setItem('pl_'+k,JSON.stringify(v));}catch(e){return null;}}
- var h=String(location.hash||'').replace(/^#/,''),k=/(?:^|&)k=([A-Za-z0-9_-]{20,80})/.exec(h),u=/(?:^|&)u=([^&]+)/.exec(h);
- var OK=/^https:\/\/script\.google\.com\/(a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/;
- function gut(x){return typeof x==='string'&&OK.test(x);}
- var uu=null;try{uu=u?decodeURIComponent(u[1]):null;}catch(e){uu='';}
- if(uu!==null&&!gut(uu)){fehlt('Dieser Link stammt nicht aus PREMium LABs und wurde nicht übernommen.');return;}
- if(k)L('k',k[1]);if(uu)L('u',uu);
- var U=L('u'),alt=L('shell');if(!gut(U))U=null;
+ var h=String(location.hash||'').replace(/^#/,''),u=/(?:^|&)u=([^&]+)/.exec(h),uu=null;
+ try{uu=u?decodeURIComponent(u[1]):null;}catch(e){uu='';}
+ if(uu!==null&&uu!==U){fehlt('Dieser Link gehört nicht zu diesem PREMium LABs und wurde nicht übernommen.');return;}
+ var alt=L('shell'),vorher=L('u');
+ if(vorher!==U){alt=null;try{localStorage.removeItem('pl_shell');}catch(e){}L('u',U);}      // gemerkte App von einer anderen Adresse: weg damit
  // Erst schreiben, wenn diese Seite fertig geladen ist: waehrend des Ladens ignoriert der Browser document.open() und
  // haengt die App nur an - sie lag dann unter dem Ladebild und die App wirkte haengengeblieben.
  function zeigen(html){function los(){document.open('text/html');document.write(html);document.close();}
   if(document.readyState==='complete')setTimeout(los,0);else window.addEventListener('load',function(){setTimeout(los,0);});}
  function fehlt(t){document.getElementById('m').innerHTML='<img src="apple-touch-icon.png" alt=""><p>'+t+'</p>';}
- if(!U){fehlt('Bitte den Link aus PREMium LABs öffnen (am Mac: Seitenleiste → iPhone → Link kopieren).');return;}
+ if(U.indexOf('https://script.google.com/')!==0){fehlt('Diese Startseite kennt noch kein Google-Skript. Bitte die Dateien aus PREMium LABs neu hochladen.');return;}
  var neu=fetch(U+'?aktion=app_seite',{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){
    if(r&&r.ok&&r.html&&(!alt||alt.hash!==r.hash)){L('shell',{hash:r.hash,html:r.html});return r.html;}return null;});
- if(alt&&alt.html){zeigen(alt.html);return;}
+ if(alt&&alt.html){neu.catch(function(){});zeigen(alt.html);return;}        // ohne Netz: die gemerkte App genügt
  neu.then(function(html){if(html)zeigen(html);else fehlt('Noch keine App-Daten. Bitte am Mac in PREMium LABs abgleichen.');})
   .catch(function(){fehlt('Keine Verbindung. Bitte mit Internet erneut öffnen.');});
 })();
